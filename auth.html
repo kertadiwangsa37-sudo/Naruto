@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Saya - TongDev | Stream</title>
+  
+  <!-- Impor Font: Bangers dan Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers:wght@400&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- Impor FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  
+  <!-- Impor TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 
+    Konfigurasi Tailwind dan Gaya Kustom
+    (Sama seperti di index.html untuk konsistensi)
+  -->
+  <style type="text/tailwindcss">
+    @layer base {
+      body {
+        background-color: #FFF9E0; /* Warna dasar dari spek */
+        font-family: 'Inter', sans-serif;
+        color: #000000;
+        overflow-x: hidden;
+        padding-bottom: 80px; /* Ruang untuk bottom nav */
+      }
+    }
+    @layer components {
+      /* Judul utama bergaya komik */
+      .comic-title-stroke {
+        font-family: 'Bangers', cursive;
+        letter-spacing: 1px;
+        color: #FFD75C !important;
+        text-shadow:
+          2px 2px 0 #000,
+          -2px -2px 0 #000,
+          2px -2px 0 #000,
+          -2px 2px 0 #000,
+          2px 0 0 #000,
+          -2px 0 0 #000,
+          0 2px 0 #000,
+          0 -2px 0 #000,
+          1px 1px 2px rgba(0, 0, 0, 0.6);
+      }
+      /* Border tebal gaya komik */
+      .comic-border {
+        border: 4px solid #000000;
+      }
+      /* Bayangan tebal gaya komik */
+      .comic-shadow {
+        box-shadow: 6px 6px 0px #000000;
+      }
+      /* HAPUS: Loader CSS 
+      */
+      
+      /* Styling Bottom Nav (sama seperti index.html) */
+      .bottom-nav-item {
+        @apply flex flex-col items-center justify-center p-2 text-textblack tap-highlight-transparent transition-transform duration-200 ease-out;
+      }
+      .bottom-nav-item .nav-icon {
+        @apply text-2xl;
+      }
+      .bottom-nav-item .nav-text {
+        @apply font-bangers text-lg tracking-wide;
+      }
+      .bottom-nav-item.active {
+        @apply text-mustard;
+        -webkit-text-stroke: 1px #000;
+        text-shadow: 1px 1px 0 #000;
+      }
+      /* Tombol aksi utama */
+      .comic-button {
+        @apply bg-mustard font-bangers text-2xl px-6 py-2 comic-border rounded-md comic-shadow text-textblack comic-title-stroke tracking-wider transition-all duration-200 hover:scale-105 active:scale-95 active:shadow-none active:translate-x-1 active:translate-y-1;
+      }
+      /* Tombol aksi sekunder */
+      .comic-button-secondary {
+        @apply bg-gray-200 font-bangers text-2xl px-6 py-2 comic-border rounded-md comic-shadow text-textblack tracking-wider transition-all duration-200 hover:bg-gray-300 active:scale-95 active:shadow-none active:translate-x-1 active:translate-y-1;
+      }
+      /* Input form */
+      .comic-input {
+        @apply w-full p-3 font-inter text-lg text-textblack bg-white comic-border rounded-md focus:outline-none focus:ring-4 focus:ring-mustard;
+      }
+    }
+    @layer utilities {
+      .tap-highlight-transparent {
+        -webkit-tap-highlight-color: transparent;
+      }
+    }
+  </style>
+  <script>
+    // Konfigurasi Tailwind (sama seperti index.html)
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mustard: '#FFC300',
+            panel: '#FFF9E0',
+            textblack: '#000000',
+          },
+          fontFamily: {
+            bangers: ['Bangers', 'cursive'],
+            inter: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-panel text-textblack font-inter">
+
+  <!-- HAPUS: Layar Loading (#simple-loading-screen) -->
+  <!-- 
+  <div id="simple-loading-screen" class="fixed inset-0 bg-white z-50 flex items-center justify-center">
+    <div class="simple-dots-loader">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+  -->
+
+  <!-- Status Error (dari index.html, dimodifikasi untuk auth) -->
+  <div id="error-state" class="fixed inset-0 bg-black/50 z-40 flex justify-center items-center p-4 hidden backdrop-blur-sm" onclick="this.classList.add('hidden')">
+    <div class="bg-panel comic-border rounded-md p-8 sm:p-12 text-center text-textblack comic-shadow max-w-lg w-full">
+      <div class="text-7xl sm:text-9xl">🚫</div>
+      <div id="error-title" class="comic-title-stroke text-5xl sm:text-7xl text-mustard mt-4">
+        Oops! Gagal!
+      </div>
+      <div id="error-message" class="font-inter text-xl sm:text-2xl mt-6">
+        Terjadi kesalahan. Coba lagi nanti.
+      </div>
+      <p class="font-inter text-sm mt-4">(Klik di mana saja untuk menutup)</p>
+      <button id="retry-button" class="hidden mt-10 bg-mustard font-bangers text-3xl px-10 py-3 comic-border rounded-md comic-shadow text-textblack comic-title-stroke tracking-wider transition-transform duration-200 hover:scale-105 active:scale-95">
+        Coba Lagi
+      </button>
+    </div>
+  </div>
+
+  <!-- Konten Utama (HAPUS class="hidden" agar langsung tampil) -->
+  <div id="main-content" class="">
+    
+    <!-- Header (Sama seperti index.html) -->
+    <header id="navbar" class="bg-mustard comic-border border-b-8 p-3 sm:p-4 md:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between shadow-lg sticky top-0 z-30">
+      <a href="index.html" class="comic-title-stroke text-5xl sm:text-6xl lg:text-7xl text-textblack text-center lg:text-left tap-highlight-transparent">
+        TongDev | Stream
+      </a>
+    </header>
+
+    <!-- Konten Halaman Auth/Profil -->
+    <main id="auth-page-content" class="p-4 max-w-4xl mx-auto">
+
+      <!-- ===== TAMPILAN LOGIN (Default) ===== -->
+      <div id="login-view" class="">
+        <div class="bg-white p-6 md:p-8 rounded-lg comic-border comic-shadow">
+          <h1 class="comic-title-stroke text-5xl text-mustard text-center">Login Dulu, Wibu!</h1>
+          <p class="font-inter text-lg text-center mt-2 mb-6">Untuk menyimpan favorit, melanjutkan tontonan, dan lainnya!</p>
+          
+          <!-- Login via Provider -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <button id="google-login-btn" class="comic-button !bg-white !text-textblack !normal-case !font-inter !font-bold !text-lg !comic-title-stroke-none !shadow-md flex items-center justify-center gap-2">
+              <i class="fa-brands fa-google"></i> Google
+            </button>
+            <button id="facebook-login-btn" class="comic-button !bg-blue-600 !text-white !normal-case !font-inter !font-bold !text-lg !comic-title-stroke-none !shadow-md flex items-center justify-center gap-2">
+              <i class="fa-brands fa-facebook"></i> Facebook
+            </button>
+            <button id="github-login-btn" class="comic-button !bg-gray-800 !text-white !normal-case !font-inter !font-bold !text-lg !comic-title-stroke-none !shadow-md flex items-center justify-center gap-2">
+              <i class="fa-brands fa-github"></i> GitHub
+            </button>
+          </div>
+
+          <div class="text-center my-4 font-inter font-bold text-gray-500">ATAU DENGAN EMAIL</div>
+
+          <!-- Login via Email/Password -->
+          <div class="space-y-4">
+            <input type="email" id="email-input" placeholder="Email kamu" class="comic-input">
+            <input type="password" id="password-input" placeholder="Password rahasia" class="comic-input">
+            <div class="flex gap-4">
+              <button id="email-login-btn" class="comic-button w-full">Login</button>
+              <button id="register-btn" class="comic-button-secondary w-full">Daftar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TAMPILAN PROFIL (Tersembunyi) ===== -->
+      <div id="profile-view" class="hidden">
+        
+        <!-- Kartu Profil Utama -->
+        <div class="bg-white p-6 rounded-lg comic-border comic-shadow text-center relative">
+          <img id="profile-img" src="https://placehold.co/200x200/FFF9E0/000?text=?" alt="Foto Profil" class="w-32 h-32 rounded-full mx-auto comic-border border-4 object-cover -mt-20 mb-4 bg-panel">
+          <h2 id="profile-username" class="font-bangers text-4xl tracking-wide text-textblack">Memuat...</h2>
+          <p id="profile-email" class="font-inter text-gray-600 mb-6">memuat@email.com</p>
+          
+          <div class="flex gap-4 justify-center">
+            <button id="edit-profile-btn" class="comic-button-secondary !text-xl">
+              <i class="fa-solid fa-pencil mr-1"></i> Ubah Profil
+            </button>
+            <button id="logout-btn" class="comic-button !text-xl !bg-red-500 !text-white !comic-title-stroke-none">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- Statistik -->
+        <div class="bg-white p-6 rounded-lg comic-border comic-shadow text-center mt-6">
+          <div class="flex justify-around items-center">
+            <div class="px-2">
+              <span id="stat-finished" class="block font-bangers text-5xl text-mustard comic-title-stroke">0</span>
+              <span class="block font-inter font-bold text-sm">Ditamatkan</span>
+            </div>
+            <div class="border-l-4 border-r-4 border-black px-6">
+              <span id="stat-favorites" class="block font-bangers text-5xl text-mustard comic-title-stroke">0</span>
+              <span class="block font-inter font-bold text-sm">Favorit</span>
+            </div>
+            <div class="px-2">
+              <span id="stat-saved" class="block font-bangers text-5xl text-mustard comic-title-stroke">0</span>
+              <span class="block font-inter font-bold text-sm">Disimpan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daftar Anime Favorit -->
+        <div class="mt-8">
+          <h3 class="comic-title-stroke text-4xl text-mustard mb-4">Anime Favorit</h3>
+          <div id="favorites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <!-- Kartu anime akan dirender di sini oleh JS -->
+            <p class="col-span-full text-center font-inter">Memuat favorit...</p>
+          </div>
+        </div>
+        
+        <!-- Daftar Anime Disimpan -->
+        <div class="mt-8">
+          <h3 class="comic-title-stroke text-4xl text-mustard mb-4">Anime Disimpan</h3>
+          <div id="saved-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <!-- Kartu anime akan dirender di sini oleh JS -->
+            <p class="col-span-full text-center font-inter">Memuat anime disimpan...</p>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Modal Ubah Profil (Tersembunyi) -->
+  <div id="edit-profile-modal" class="fixed inset-0 bg-black/50 z-40 flex justify-center items-center p-4 hidden backdrop-blur-sm">
+    <div class="bg-panel comic-border rounded-md p-6 sm:p-8 text-textblack comic-shadow max-w-lg w-full">
+      <h2 class="comic-title-stroke text-4xl text-mustard mb-6">Ubah Profil</h2>
+      <div class="space-y-4">
+        <div>
+          <label for="modal-username" class="font-inter font-bold mb-1 block">Username</label>
+          <input type="text" id="modal-username" placeholder="Username baru kamu" class="comic-input">
+        </div>
+        <div>
+          <label for="modal-photo-url" class="font-inter font-bold mb-1 block">URL Foto Profil</label>
+          <input type="text" id="modal-photo-url" placeholder="https://example.com/gambar.jpg" class="comic-input">
+          <a href="https://postimages.org/" target="_blank" class="text-sm text-blue-600 hover:underline mt-1 block">Belum punya URL? Upload di sini (mis: PostImages)</a>
+        </div>
+        <div class="flex gap-4 pt-4">
+          <button id="save-profile-btn" class="comic-button w-full">Simpan</button>
+          <button id="cancel-edit-btn" class="comic-button-secondary w-full">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigasi Bawah (Sama seperti index.html, tapi 'Profil' aktif) -->
+  <nav id="bottom-navigation" class="fixed bottom-0 left-0 right-0 bg-mustard border-t-8 comic-border p-1 z-30 flex justify-around items-center comic-shadow" style="box-shadow: 0px -6px 0px #000000;">
+    <a href="index.html" class="bottom-nav-item" >
+      <i class="fa-solid fa-house nav-icon"></i>
+      <span class="nav-text">Home</span>
+    </a>
+    <a href="latest.html" class="bottom-nav-item">
+      <i class="fa-solid fa-clock nav-icon"></i>
+      <span class="nav-text">Terbaru</span>
+    </a>
+    <a href="search.html" class="bottom-nav-item">
+      <i class="fa-solid fa-search nav-icon"></i>
+      <span class="nav-text">Search</span>
+    </a>
+    <a href="populer.html" class="bottom-nav-item">
+      <i class="fa-solid fa-star nav-icon"></i>
+      <span class="nav-text">Populer</span>
+    </a>
+    <a href="auth.html" class="bottom-nav-item active" aria-current="page">
+      <i class="fa-solid fa-user nav-icon"></i>
+      <span class="nav-text">Profil</span>
+    </a>
+  </nav>
+
+  <!-- Script Firebase & Logika Halaman -->
+  <script type="module">
+    // Impor Firebase SDK Modular v12
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      FacebookAuthProvider,
+      GithubAuthProvider,
+      signInWithPopup,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/12.3.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      onValue,
+      off
+    } from "https://www.gstatic.com/firebasejs/12.3.1/firebase-database.js";
+
+    // Konfigurasi Firebase (dari prompt)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDDwVSn_7EYluIaFjyqZcg2aFjpEiNbEiw",
+      authDomain: "web-anime-f8aab.firebaseapp.com",
+      databaseURL: "https://web-anime-f8aab-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "web-anime-f8aab",
+      storageBucket: "web-anime-f8aab.appspot.com",
+      messagingSenderId: "745149903589",
+      appId: "1:745149903589:web:212faa7ba522644ccf1a0c",
+      measurementId: "G-B81VMWHBN9"
+    };
+
+    // Inisialisasi Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // Variabel global untuk cache data & listener
+    let currentUserData = null;
+    let userRef = null;
+    let favoritesRef = null;
+    let savedRef = null;
+    let finishedRef = null;
+
+    // Referensi DOM
+    // HAPUS: const loadingScreen = document.getElementById('simple-loading-screen');
+    const mainContent = document.getElementById('main-content'); // Sudah tidak hidden
+    const loginView = document.getElementById('login-view');
+    const profileView = document.getElementById('profile-view');
+    
+    // DOM Profil
+    const profileImg = document.getElementById('profile-img');
+    const profileUsername = document.getElementById('profile-username');
+    const profileEmail = document.getElementById('profile-email');
+    
+    // DOM Statistik
+    const statFinished = document.getElementById('stat-finished');
+    const statFavorites = document.getElementById('stat-favorites');
+    const statSaved = document.getElementById('stat-saved');
+    
+    // DOM Grid
+    const favoritesGrid = document.getElementById('favorites-grid');
+    const savedGrid = document.getElementById('saved-grid');
+    
+    // DOM Modal
+    const editProfileModal = document.getElementById('edit-profile-modal');
+    const modalUsername = document.getElementById('modal-username');
+    const modalPhotoUrl = document.getElementById('modal-photo-url');
+
+    // DOM Error
+    const errorState = document.getElementById('error-state');
+    const errorTitle = document.getElementById('error-title');
+    const errorMessage = document.getElementById('error-message');
+
+    // ===== PENGENDALI AUTH UTAMA =====
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // User berhasil login
+        console.log("User logged in:", user.uid);
+        const uid = user.uid;
+        userRef = ref(db, 'users/' + uid);
+
+        // Referensi ke sub-data
+        favoritesRef = ref(db, `users/${uid}/favorites`);
+        savedRef = ref(db, `users/${uid}/saved`);
+        finishedRef = ref(db, `users/${uid}/finished`);
+
+        // Cek apakah user sudah ada di Realtime Database
+        get(userRef).then((snapshot) => {
+          if (snapshot.exists()) {
+            // User lama, muat datanya
+            currentUserData = snapshot.val();
+            console.log("Memuat data dari RTDB:", currentUserData);
+            updateUI(currentUserData);
+            attachDataListeners(); // Pasang listener real-time
+          } else {
+            // User baru, buat entri di RTDB
+            console.log("User baru. Membuat entri RTDB...");
+            const defaultUsername = user.displayName ? user.displayName.replace(/\s/g, '').toLowerCase() : `user${uid.substring(0, 5)}`;
+            const defaultPhoto = user.photoURL || `https://placehold.co/200x200/FFF9E0/000?text=${(user.displayName || 'W')[0]}`;
+
+            const newUserData = {
+              email: user.email,
+              displayName: user.displayName || "Wibu Baru",
+              username: defaultUsername,
+              photoURL: defaultPhoto,
+              createdAt: new Date().toISOString(),
+              lastLogin: new Date().toISOString(),
+              favorites: {},
+              saved: {},
+              finished: {}
+            };
+            
+            set(userRef, newUserData).then(() => {
+              currentUserData = newUserData;
+              updateUI(currentUserData);
+              attachDataListeners(); // Pasang listener real-time
+            }).catch(handleFirebaseError);
+          }
+        }).catch(handleFirebaseError);
+
+        // Perbarui 'lastLogin' setiap kali user membuka halaman
+        set(ref(db, `users/${uid}/lastLogin`), new Date().toISOString());
+
+        // Tampilkan profil, sembunyikan login
+        profileView.classList.remove('hidden');
+        loginView.classList.add('hidden');
+        
+      } else {
+        // User logout
+        console.log("User logged out.");
+        currentUserData = null;
+        
+        // Lepas semua listener real-time untuk menghindari kebocoran memori
+        if (favoritesRef) off(favoritesRef);
+        if (savedRef) off(savedRef);
+        if (finishedRef) off(finishedRef);
+
+        // Tampilkan login, sembunyikan profil
+        profileView.classList.add('hidden');
+        loginView.classList.remove('hidden');
+        
+        // Bersihkan UI profil
+        clearUI();
+      }
+      
+      // HAPUS: Logika menyembunyikan layar loading dan menampilkan konten utama
+      // mainContent.classList.remove('hidden') sudah dilakukan di HTML.
+    });
+
+    // ===== FUNGSI UPDATE UI =====
+
+    function updateUI(data) {
+      if (!data) return;
+      const placeholder = `https://placehold.co/200x200/FFF9E0/000?text=${(data.username || 'W')[0]}`;
+      profileImg.src = data.photoURL || placeholder;
+      profileUsername.textContent = data.username || "Wibu Baru";
+      profileEmail.textContent = data.email || "Tidak ada email";
+
+      // Isi field modal dengan data saat ini (untuk diedit)
+      modalUsername.value = data.username || "";
+      modalPhotoUrl.value = data.photoURL || "";
+    }
+
+    function clearUI() {
+      profileImg.src = 'https://placehold.co/200x200/FFF9E0/000?text=?';
+      profileUsername.textContent = '...';
+      profileEmail.textContent = '...';
+      statFinished.textContent = '0';
+      statFavorites.textContent = '0';
+      statSaved.textContent = '0';
+      favoritesGrid.innerHTML = '<p class="col-span-full text-center">Silakan login untuk melihat favorit.</p>';
+      savedGrid.innerHTML = '<p class="col-span-full text-center">Silakan login untuk melihat anime tersimpan.</p>';
+    }
+
+    // Pasang listener real-time untuk statistik dan grid
+    function attachDataListeners() {
+      if (favoritesRef) {
+        onValue(favoritesRef, (snapshot) => {
+          const data = snapshot.val() || {};
+          const count = Object.keys(data).length;
+          statFavorites.textContent = count;
+          renderAnimeGrid(favoritesGrid, data, "Belum ada favorit.");
+        });
+      }
+      if (savedRef) {
+        onValue(savedRef, (snapshot) => {
+          const data = snapshot.val() || {};
+          const count = Object.keys(data).length;
+          statSaved.textContent = count;
+          renderAnimeGrid(savedGrid, data, "Belum ada yang disimpan.");
+        });
+      }
+      if (finishedRef) {
+        onValue(finishedRef, (snapshot) => {
+          const data = snapshot.val() || {};
+          const count = Object.keys(data).length;
+          statFinished.textContent = count;
+          // Tidak ada grid untuk 'finished', hanya statistik
+        });
+      }
+    }
+
+    // Fungsi untuk merender grid anime
+    function renderAnimeGrid(container, data, emptyMessage) {
+      if (!container) return;
+      const items = Object.values(data);
+      if (items.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-center font-inter">${emptyMessage}</p>`;
+        return;
+      }
+      // Urutkan berdasarkan 'addedAt' atau 'lastWatched' jika ada, terbaru dulu
+      items.sort((a, b) => {
+          const dateA = new Date(a.addedAt || a.lastWatched || 0);
+          const dateB = new Date(b.addedAt || b.lastWatched || 0);
+          return dateB - dateA; // Descending
+      });
+      container.innerHTML = items.map(createAnimeCard).join('');
+    }
+
+    // Fungsi untuk membuat kartu anime (mirip index.html tapi dari data RTDB)
+    function createAnimeCard(anime) {
+        if (!anime || !anime.image || !anime.title || !anime.detailUrl) {
+            console.warn("Data anime tidak lengkap:", anime);
+            return '';
+        }
+        const placeholderImg = 'https://placehold.co/200x300/F0F0F0/000?text=Img+Error';
+        // Arahkan ke detail.html sesuai logika index.html
+        const detailPageUrl = `detail.html?url=${encodeURIComponent(anime.detailUrl)}`; 
+
+        return `
+            <a href="${detailPageUrl}" 
+               class="block bg-white rounded-md overflow-hidden comic-border comic-shadow cursor-pointer transition-transform duration-300 ease-in-out hover:scale-105 tap-highlight-transparent">
+                <div class="w-full aspect-[2/3] overflow-hidden">
+                    <img src="${anime.image}" 
+                         alt="${anime.title}" 
+                         class="w-full h-full object-cover" 
+                         onerror="this.src='${placeholderImg}'">
+                </div>
+                <div class="p-3 text-center">
+                    <p class="text-sm font-inter font-semibold text-gray-900 truncate" title="${anime.title}">${anime.title}</p>
+                    ${anime.progress ? `<span class="text-xs text-gray-500 block">${anime.progress}</span>` : ''}
+                </div>
+            </a>
+        `;
+    }
+
+    // ===== EVENT LISTENER TOMBOL =====
+
+    // --- Tombol Login Provider ---
+    document.getElementById('google-login-btn').addEventListener('click', () => {
+      const provider = new GoogleAuthProvider();
+      signInWithPopup(auth, provider).catch(handleFirebaseError);
+    });
+
+    document.getElementById('facebook-login-btn').addEventListener('click', () => {
+      const provider = new FacebookAuthProvider();
+      signInWithPopup(auth, provider).catch(handleFirebaseError);
+    });
+
+    document.getElementById('github-login-btn').addEventListener('click', () => {
+      const provider = new GithubAuthProvider();
+      signInWithPopup(auth, provider).catch(handleFirebaseError);
+    });
+
+    // --- Tombol Email/Password ---
+    document.getElementById('register-btn').addEventListener('click', () => {
+      const email = document.getElementById('email-input').value;
+      const password = document.getElementById('password-input').value;
+      if (!email || !password) {
+        showAuthError("Email dan password tidak boleh kosong.", "Validasi Gagal");
+        return;
+      }
+      createUserWithEmailAndPassword(auth, email, password).catch(handleFirebaseError);
+    });
+
+    document.getElementById('email-login-btn').addEventListener('click', () => {
+      const email = document.getElementById('email-input').value;
+      const password = document.getElementById('password-input').value;
+      if (!email || !password) {
+        showAuthError("Email dan password tidak boleh kosong.", "Validasi Gagal");
+        return;
+      }
+      signInWithEmailAndPassword(auth, email, password).catch(handleFirebaseError);
+    });
+
+    // --- Tombol Profil ---
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      signOut(auth).catch(handleFirebaseError);
+    });
+
+    document.getElementById('edit-profile-btn').addEventListener('click', () => {
+      editProfileModal.classList.remove('hidden');
+    });
+
+    // --- Tombol Modal ---
+    document.getElementById('cancel-edit-btn').addEventListener('click', () => {
+      editProfileModal.classList.add('hidden');
+    });
+
+    document.getElementById('save-profile-btn').addEventListener('click', () => {
+      const newUsername = modalUsername.value.trim();
+      const newPhotoURL = modalPhotoUrl.value.trim();
+      const user = auth.currentUser;
+
+      if (!newUsername) {
+          showAuthError("Username tidak boleh kosong.", "Validasi Gagal");
+          return;
+      }
+
+      if (user && userRef && currentUserData) {
+        const updates = {
+          username: newUsername,
+          displayName: newUsername, // Sinkronkan juga displayName
+          photoURL: newPhotoURL
+        };
+
+        // 1. Update profil Firebase Auth (untuk konsistensi)
+        updateProfile(user, {
+          displayName: newUsername,
+          photoURL: newPhotoURL
+        }).then(() => {
+          console.log("Profil Firebase Auth berhasil diupdate.");
+        }).catch(handleFirebaseError);
+
+        // 2. Update data di Realtime Database
+        set(userRef, { ...currentUserData, ...updates }).then(() => {
+          console.log("Profil RTDB berhasil diupdate.");
+          // Update cache lokal
+          currentUserData = { ...currentUserData, ...updates };
+          // Update UI
+          updateUI(currentUserData);
+          // Tutup modal
+          editProfileModal.classList.add('hidden');
+        }).catch(handleFirebaseError);
+      }
+    });
+
+    // ===== FUNGSI ERROR HANDLING =====
+
+    function handleFirebaseError(error) {
+      console.error("Firebase Error:", error.code, error.message);
+      let title = "Oops! Gagal!";
+      let message = error.message;
+
+      // Terjemahkan kode error umum ke Bahasa Indonesia
+      switch (error.code) {
+        case 'auth/popup-closed-by-user':
+          title = "Login Dibatalkan";
+          message = "Kamu menutup jendela login popup. Silakan coba lagi.";
+          break;
+        case 'auth/email-already-in-use':
+          title = "Email Terdaftar";
+          message = "Email ini sudah digunakan. Silakan login atau gunakan email lain.";
+          break;
+        case 'auth/weak-password':
+          title = "Password Lemah";
+          message = "Password harus terdiri dari setidaknya 6 karakter.";
+          break;
+        case 'auth/wrong-password':
+          title = "Password Salah";
+          message = "Password yang kamu masukkan salah. Coba lagi.";
+          break;
+        case 'auth/user-not-found':
+          title = "User Tidak Ditemukan";
+          message = "Tidak ada user dengan email ini. Silakan daftar dulu.";
+          break;
+        case 'auth/invalid-email':
+          title = "Email Tidak Valid";
+          message = "Format email yang kamu masukkan salah.";
+          break;
+      }
+      showAuthError(message, title);
+    }
+
+    function showAuthError(message, title = "Oops! Gagal!") {
+      errorTitle.textContent = title;
+      errorMessage.textContent = message;
+      errorState.classList.remove('hidden');
+    }
+
+  </script>
+</body>
+</html>
